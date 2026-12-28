@@ -1,0 +1,5 @@
+scope.json
+reports/*
+!reports/.gitkeep
+.env
+__pycache__/
