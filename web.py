@@ -85,15 +85,62 @@ def _list_report_files(reports_dir: Path) -> list[str]:
     return names
 
 
-def _render_error_page(status_code: int, title: str, detail: str) -> str:
+def _extract_unscoped_host(detail: str, submitted_host: str) -> str | None:
+    """Return a validated hostname when a ScopeError indicates a missing scope record."""
+    match = re.fullmatch(
+        r"(?:Host|Redirect host) '([^']+)' is not in scope\.",
+        detail.strip(),
+    )
+    candidates = [match.group(1)] if match else []
+    if "is not in scope" in detail:
+        candidates.append(submitted_host)
+    for candidate in candidates:
+        try:
+            return scope.normalize_host(candidate)
+        except scope.ScopeError:
+            continue
+    return None
+
+
+def _render_error_page(
+    status_code: int,
+    title: str,
+    detail: str,
+    *,
+    suggested_host: str | None = None,
+    csrf_token: str = "",
+) -> str:
+    quick_add_html = ""
+    if suggested_host and csrf_token:
+        escaped_host = _escape(suggested_host)
+        escaped_csrf = _escape(csrf_token)
+        quick_add_html = (
+            "<div class=\"help-box\">"
+            "<p><strong>Why this stopped:</strong> WebProfile requires an explicit scope record "
+            "before making any DNS or HTTP request.</p>"
+            "<form method=\"post\" action=\"/scope/add\">"
+            f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
+            f"<input type=\"hidden\" name=\"host\" value=\"{escaped_host}\">"
+            "<label>Approved by "
+            "<input type=\"text\" name=\"approved_by\" placeholder=\"Owner Name\" required>"
+            "</label> "
+            f"<button type=\"submit\">Add {escaped_host} to Scope</button>"
+            "</form>"
+            "</div>"
+        )
+
     return (
         "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         f"<title>{status_code} {_escape(title)}</title>"
         "<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#111}"
         ".card{border:1px solid #d0d7de;border-radius:8px;padding:1rem;background:#fff8f8}"
+        ".help-box{margin:1rem 0;padding:0.85rem;border:1px solid #d0d7de;border-radius:6px;background:#fff}"
+        "input[type=text]{padding:0.35rem 0.5rem;border:1px solid #d0d7de;border-radius:4px}"
+        "button{padding:0.4rem 0.8rem;border:1px solid #1f2328;border-radius:4px;background:#24292f;color:#fff;cursor:pointer}"
         "a{color:#0969da}</style></head><body>"
         f"<div class=\"card\"><h1>{_escape(str(status_code))} - {_escape(title)}</h1>"
         f"<p>{_escape(detail)}</p>"
+        f"{quick_add_html}"
         "<p><a href=\"/\">Back to WebProfile dashboard</a></p></div></body></html>"
     )
 
@@ -190,9 +237,11 @@ def _render_dashboard(
     report_files: list[str],
     selected_report_html: str,
     banner_msg: str,
+    prefill_host: str,
     csrf_token: str,
 ) -> str:
     escaped_csrf = _escape(csrf_token)
+    escaped_prefill = _escape(prefill_host)
     banner_html = (
         f"<div class=\"banner\">{_escape(banner_msg)}</div>" if banner_msg else ""
     )
@@ -210,6 +259,12 @@ def _render_dashboard(
                 f"<td>{_escape(rec.get('approved_by', ''))}</td>"
                 f"<td>{_escape(rec.get('added_at', ''))}</td>"
                 "<td>"
+                "<form method=\"post\" action=\"/check\" class=\"inline\">"
+                f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
+                f"<input type=\"hidden\" name=\"host\" value=\"{host_val}\">"
+                "<input type=\"hidden\" name=\"scheme\" value=\"https\">"
+                "<button type=\"submit\">Check</button>"
+                "</form> "
                 "<form method=\"post\" action=\"/scope/remove\" class=\"inline\">"
                 f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
                 f"<input type=\"hidden\" name=\"host\" value=\"{host_val}\">"
@@ -222,8 +277,13 @@ def _render_dashboard(
             "<table><thead><tr><th>Host</th><th>Approved By</th><th>Added At</th><th>Action</th></tr></thead>"
             f"<tbody>{''.join(scope_rows)}</tbody></table>"
         )
+        check_hint = "<p class=\"hint\">Enter a plain hostname from Section 1 (no <code>https://</code> or path).</p>"
     else:
         scope_table = "<p>No hosts currently in scope.</p>"
+        check_hint = (
+            "<p class=\"hint\">Add a plain hostname in Section 1 first (e.g. "
+            "<code>example.com</code>) before running a check.</p>"
+        )
 
     datalist_options = "".join(
         f"<option value=\"{_escape(rec.get('host', ''))}\"></option>"
@@ -258,6 +318,7 @@ def _render_dashboard(
         "input[type=text],select{padding:0.35rem 0.5rem;border:1px solid #d0d7de;border-radius:4px}"
         "button{padding:0.4rem 0.8rem;border:1px solid #1f2328;border-radius:4px;background:#24292f;color:#fff;cursor:pointer}"
         "form.inline{display:inline}"
+        ".hint{color:#57606a;font-size:0.9rem;margin-top:0}"
         "pre{white-space:pre-wrap;background:#f6f8fa;padding:0.75rem;border-radius:4px;overflow-x:auto}"
         "</style></head><body>"
         "<h1>WebProfile</h1>"
@@ -268,6 +329,7 @@ def _render_dashboard(
         "<h2>1. Authorized Scope</h2>"
         f"{scope_table}"
         "<h3>Add Scope Record</h3>"
+        "<p class=\"hint\">Plain hostname only (e.g. <code>example.com</code>, without <code>https://</code> or trailing <code>/</code>).</p>"
         "<form method=\"post\" action=\"/scope/add\">"
         f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
         "<label>Host <input type=\"text\" name=\"host\" placeholder=\"example.com\" required></label>"
@@ -277,9 +339,10 @@ def _render_dashboard(
         "</section>"
         "<section class=\"card\">"
         "<h2>2. Run Passive Check</h2>"
+        f"{check_hint}"
         "<form method=\"post\" action=\"/check\">"
         f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
-        "<label>Host <input type=\"text\" name=\"host\" list=\"scoped-hosts\" placeholder=\"example.com\" required></label>"
+        f"<label>Host <input type=\"text\" name=\"host\" list=\"scoped-hosts\" value=\"{escaped_prefill}\" placeholder=\"example.com\" required></label>"
         f"<datalist id=\"scoped-hosts\">{datalist_options}</datalist>"
         "<label>Scheme <select name=\"scheme\"><option value=\"https\">https</option><option value=\"http\">http</option></select></label>"
         "<button type=\"submit\">Run Check</button>"
@@ -362,8 +425,24 @@ class WebProfileHandler(BaseHTTPRequestHandler):
         self._send_security_headers()
         self.end_headers()
 
-    def _send_error_html(self, status_code: int, title: str, detail: str) -> None:
-        self._send_html(status_code, _render_error_page(status_code, title, detail))
+    def _send_error_html(
+        self,
+        status_code: int,
+        title: str,
+        detail: str,
+        *,
+        suggested_host: str | None = None,
+    ) -> None:
+        self._send_html(
+            status_code,
+            _render_error_page(
+                status_code,
+                title,
+                detail,
+                suggested_host=suggested_host,
+                csrf_token=self.server.csrf_token,
+            ),
+        )
 
     def _read_post_form(self) -> dict[str, list[str]] | None:
         raw_len = self.headers.get("Content-Length")
@@ -430,6 +509,11 @@ class WebProfileHandler(BaseHTTPRequestHandler):
         if path == "/":
             query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             banner_msg = query.get("msg", [""])[0]
+            host_param = query.get("host", [""])[0]
+            try:
+                prefill_host = scope.normalize_host(host_param) if host_param else ""
+            except scope.ScopeError:
+                prefill_host = ""
             report_param = query.get("report", [""])[0]
             selected_report_html = ""
 
@@ -463,6 +547,7 @@ class WebProfileHandler(BaseHTTPRequestHandler):
                 report_files=report_files,
                 selected_report_html=selected_report_html,
                 banner_msg=banner_msg,
+                prefill_host=prefill_host,
                 csrf_token=self.server.csrf_token,
             )
             self._send_html(200, body)
@@ -491,7 +576,8 @@ class WebProfileHandler(BaseHTTPRequestHandler):
                 self._send_error_html(400, "Invalid Scope Record", str(exc))
                 return
             msg = urllib.parse.quote(f"Added {rec['host']} to scope.")
-            self._send_redirect(f"/?msg={msg}")
+            host_q = urllib.parse.quote(rec["host"])
+            self._send_redirect(f"/?msg={msg}&host={host_q}")
             return
 
         if path == "/scope/remove":
@@ -523,7 +609,14 @@ class WebProfileHandler(BaseHTTPRequestHandler):
                     scheme=scheme,
                 )
             except scope.ScopeError as exc:
-                self._send_error_html(403, "Scope Error", str(exc))
+                detail = str(exc)
+                suggested_host = _extract_unscoped_host(detail, host)
+                self._send_error_html(
+                    403,
+                    "Scope Error",
+                    detail,
+                    suggested_host=suggested_host,
+                )
                 return
             except safety.SafetyError as exc:
                 self._send_error_html(400, "Safety Error", str(exc))
