@@ -1,0 +1,238 @@
+[
+  {
+    "name": "Nginx",
+    "category": "server",
+    "headers": {
+      "server": "nginx"
+    },
+    "body_patterns": [],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Apache",
+    "category": "server",
+    "headers": {
+      "server": "apache"
+    },
+    "body_patterns": [],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "IIS",
+    "category": "server",
+    "headers": {
+      "server": "microsoft-iis"
+    },
+    "body_patterns": [],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Cloudflare",
+    "category": "server",
+    "headers": {
+      "server": "cloudflare",
+      "cf-ray": ""
+    },
+    "body_patterns": [],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Vercel",
+    "category": "server",
+    "headers": {
+      "server": "vercel",
+      "x-vercel-id": ""
+    },
+    "body_patterns": [],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "PHP",
+    "category": "runtime",
+    "headers": {
+      "x-powered-by": "php"
+    },
+    "body_patterns": [],
+    "confidence": "high",
+    "risk": "info",
+    "fix": "Consider hiding the X-Powered-By header if version details are exposed."
+  },
+  {
+    "name": "ASP.NET",
+    "category": "framework",
+    "headers": {
+      "x-powered-by": "asp.net",
+      "x-aspnet-version": ""
+    },
+    "body_patterns": [
+      "__viewstate"
+    ],
+    "confidence": "high",
+    "risk": "info",
+    "fix": "Consider removing X-AspNet-Version and X-Powered-By headers."
+  },
+  {
+    "name": "Express",
+    "category": "framework",
+    "headers": {
+      "x-powered-by": "express"
+    },
+    "body_patterns": [],
+    "confidence": "high",
+    "risk": "info",
+    "fix": "Consider disabling X-Powered-By in Express (app.disable('x-powered-by'))."
+  },
+  {
+    "name": "Django",
+    "category": "framework",
+    "headers": {},
+    "body_patterns": [
+      "csrfmiddlewaretoken"
+    ],
+    "confidence": "medium",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Laravel",
+    "category": "framework",
+    "headers": {},
+    "body_patterns": [
+      "laravel_session",
+      "vendor/laravel"
+    ],
+    "confidence": "medium",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Next.js",
+    "category": "framework",
+    "headers": {
+      "x-powered-by": "next.js"
+    },
+    "body_patterns": [
+      "/_next/static/",
+      "__next_data__"
+    ],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "React",
+    "category": "framework",
+    "headers": {},
+    "body_patterns": [
+      "data-reactroot",
+      "__react_devtools_global_hook__",
+      "react-dom"
+    ],
+    "confidence": "medium",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Vue.js",
+    "category": "framework",
+    "headers": {},
+    "body_patterns": [
+      "data-v-",
+      "__vue__",
+      "vue.runtime"
+    ],
+    "confidence": "medium",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Nuxt",
+    "category": "framework",
+    "headers": {},
+    "body_patterns": [
+      "/_nuxt/",
+      "__nuxt__"
+    ],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "WordPress",
+    "category": "cms",
+    "headers": {
+      "x-powered-by": "wordpress",
+      "x-pingback": "xmlrpc.php"
+    },
+    "body_patterns": [
+      "wp-content/",
+      "wp-includes/",
+      "name=\"generator\" content=\"wordpress"
+    ],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Drupal",
+    "category": "cms",
+    "headers": {
+      "x-generator": "drupal"
+    },
+    "body_patterns": [
+      "sites/default/files/",
+      "name=\"generator\" content=\"drupal",
+      "drupal.settings"
+    ],
+    "confidence": "high",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "jQuery",
+    "category": "library",
+    "headers": {},
+    "body_patterns": [
+      "jquery.min.js",
+      "jquery-"
+    ],
+    "confidence": "medium",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Bootstrap",
+    "category": "library",
+    "headers": {},
+    "body_patterns": [
+      "bootstrap.min.css",
+      "bootstrap.min.js",
+      "bootstrap.bundle"
+    ],
+    "confidence": "medium",
+    "risk": "info",
+    "fix": ""
+  },
+  {
+    "name": "Tailwind CSS",
+    "category": "library",
+    "headers": {},
+    "body_patterns": [
+      "tailwindcss",
+      "tailwind.min.css"
+    ],
+    "confidence": "medium",
+    "risk": "info",
+    "fix": ""
+  }
+]
