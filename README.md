@@ -61,3 +61,41 @@ Optional flags:
 - `--signatures <path>` (default: `<repo>/signatures.json`)
 - `--scheme https|http` (default: `https` for `check`)
 
+## Simple Local Web Interface (`serve`)
+
+Start the stdlib-only local web UI on `http://127.0.0.1:8000`:
+
+```powershell
+d:\WebProfile\.venv\Scripts\python.exe main.py serve --host 127.0.0.1 --port 8000
+```
+
+If port `8000` is in use, pass `--port <other_port>` (avoiding occupied ports such as `3000` or `8080`).
+
+### Endpoints & Security Controls
+
+- `GET /health` — returns `200` JSON (`{"status": "ok", "service": "webprofile", "version": "0.1"}`).
+- `GET /` — local dashboard for managing scope, running checks, and viewing saved reports.
+- `POST /scope/add` & `POST /scope/remove` — CSRF-protected scope updates.
+- `POST /check` — runs the `main.run_check` pipeline and redirects to `/?report=<json_filename>`.
+- `GET /reports/<filename>` — serves validated `.json` or `.md` files inside `reports/`.
+
+All responses include `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Content-Security-Policy`. All POST endpoints enforce a 64 KB body limit (`MAX_POST_BYTES = 65536`) and per-server CSRF token validation via `hmac.compare_digest`.
+
+## Report Format
+
+Each `check` run writes two files in `reports/` using Windows-safe UTC timestamps (`YYYYMMDDTHHMMSSZ`, with `_1`, `_2`, ... suffixes if needed to avoid collisions):
+
+- `<host>_<YYYYMMDDTHHMMSSZ>.json`
+- `<host>_<YYYYMMDDTHHMMSSZ>.md`
+
+Every finding includes all 8 keys:
+`type`, `value`, `host`, `source`, `confidence`, `risk`, `fix`, `seen_at` (UTC ISO-8601 `YYYY-MM-DDTHH:MM:SSZ`).
+Raw page bodies and `Set-Cookie`/`Set-Cookie2` headers are stripped/redacted by `fetch.py`, `headers.py`, `tech.py`, and `report.py`.
+
+## Running Tests
+
+Run the offline test suite (mocked DNS and `respx` HTTP mocks, no live internet calls):
+
+```powershell
+d:\WebProfile\.venv\Scripts\python.exe -m pytest -v
+```
