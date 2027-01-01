@@ -102,6 +102,235 @@ def _extract_unscoped_host(detail: str, submitted_host: str) -> str | None:
     return None
 
 
+_BASE_CSS = """
+:root{
+  --bg:#f8fafc;
+  --surface:#ffffff;
+  --muted-bg:#f1f5f9;
+  --text:#0f172a;
+  --muted:#475569;
+  --border:#e2e8f0;
+  --border-strong:#cbd5e1;
+  --primary:#1e3a5f;
+  --primary-hover:#162d4a;
+  --accent:#059669;
+  --accent-bg:#ecfdf5;
+  --accent-border:#a7f3d0;
+  --danger:#b91c1c;
+  --danger-bg:#fef2f2;
+  --danger-border:#fecaca;
+  --warn:#b45309;
+  --warn-bg:#fffbeb;
+  --warn-border:#fde68a;
+  --info:#1d4ed8;
+  --info-bg:#eff6ff;
+  --info-border:#bfdbfe;
+  --radius:10px;
+  --radius-sm:6px;
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;
+  color:var(--text);
+  background:var(--bg);
+  margin:0;
+  padding:2rem 1rem 3rem;
+}
+.container{max-width:920px;margin:0 auto}
+header{margin-bottom:1.5rem}
+h1{font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;margin:0 0 0.25rem}
+h2{font-size:1.05rem;font-weight:600;margin:0 0 0.25rem}
+h3{font-size:0.9rem;font-weight:600;margin:1rem 0 0.4rem;color:var(--muted)}
+p{margin:0 0 0.75rem}
+.subtitle{color:var(--muted);font-size:0.95rem;margin:0}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.25rem;
+  margin-bottom:1rem;
+  box-shadow:0 1px 2px rgba(15,23,42,0.04);
+}
+.banner,.error{
+  border-radius:var(--radius-sm);
+  padding:0.75rem 1rem;
+  margin-bottom:1rem;
+  font-size:0.92rem;
+}
+.banner{background:var(--accent-bg);border:1px solid var(--accent-border);color:#065f46}
+.error{background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger)}
+.hint{color:var(--muted);font-size:0.875rem;margin:0 0 0.9rem}
+.form-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.75rem;
+  align-items:flex-end;
+}
+.field{display:flex;flex-direction:column;gap:0.3rem;flex:1 1 200px;min-width:0}
+.field.compact{flex:0 0 120px}
+label{font-size:0.85rem;font-weight:500;color:var(--text)}
+input[type=text],select{
+  width:100%;
+  min-height:40px;
+  padding:0.5rem 0.7rem;
+  font-size:0.95rem;
+  color:var(--text);
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius-sm);
+}
+input[type=text]::placeholder{color:#64748b}
+button,.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:0.45rem 0.95rem;
+  font-size:0.9rem;
+  font-weight:600;
+  color:#ffffff;
+  background:var(--primary);
+  border:1px solid var(--primary);
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background-color 150ms ease,border-color 150ms ease;
+}
+button:hover,.btn:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+button.secondary{
+  background:var(--surface);
+  color:var(--text);
+  border-color:var(--border-strong);
+}
+button.secondary:hover{background:var(--muted-bg);border-color:var(--border-strong)}
+button.danger-link{
+  background:transparent;
+  color:var(--danger);
+  border-color:transparent;
+  font-weight:500;
+  padding:0.45rem 0.6rem;
+}
+button.danger-link:hover{background:var(--danger-bg);border-color:var(--danger-border)}
+button.sm{min-height:34px;padding:0.3rem 0.7rem;font-size:0.84rem}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:0.86em;
+  background:var(--muted-bg);
+  padding:0.1rem 0.35rem;
+  border-radius:4px;
+}
+.table-wrap{overflow-x:auto;margin-top:0.75rem}
+table{width:100%;border-collapse:collapse;font-size:0.88rem}
+th,td{
+  border-bottom:1px solid var(--border);
+  padding:0.6rem 0.65rem;
+  text-align:left;
+  vertical-align:top;
+}
+th{
+  background:var(--muted-bg);
+  color:var(--muted);
+  font-weight:600;
+  font-size:0.78rem;
+  text-transform:uppercase;
+  letter-spacing:0.03em;
+}
+tbody tr:last-child td{border-bottom:none}
+.actions{display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap}
+form.inline{display:inline}
+.divider{border:0;border-top:1px solid var(--border);margin:1.1rem 0}
+.empty{color:var(--muted);font-size:0.9rem;margin:0.5rem 0 0}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:0.65rem;
+  margin:0.75rem 0 1rem;
+}
+.stat{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:0.65rem 0.8rem;
+}
+.stat-label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em}
+.stat-value{font-size:1.15rem;font-weight:700;margin-top:0.1rem}
+.badge{
+  display:inline-block;
+  font-size:0.76rem;
+  font-weight:600;
+  padding:0.15rem 0.5rem;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:var(--muted-bg);
+  color:var(--muted);
+  text-transform:capitalize;
+}
+.badge-high{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.badge-medium{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn)}
+.badge-low{background:var(--info-bg);border-color:var(--info-border);color:var(--info)}
+.badge-info{background:var(--accent-bg);border-color:var(--accent-border);color:#065f46}
+.meta-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.5rem 1rem;
+  align-items:center;
+  justify-content:space-between;
+  font-size:0.86rem;
+  color:var(--muted);
+}
+.report-list{list-style:none;padding:0;margin:0.5rem 0 0}
+.report-list li{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:0.5rem;
+  padding:0.5rem 0;
+  border-bottom:1px solid var(--border);
+  font-size:0.9rem;
+}
+.report-list li:last-child{border-bottom:none}
+.notes{margin:0.4rem 0 0.9rem;padding-left:1.2rem;font-size:0.88rem;color:var(--muted)}
+pre{
+  white-space:pre-wrap;
+  word-break:break-word;
+  background:var(--bg);
+  border:1px solid var(--border);
+  padding:0.85rem;
+  border-radius:var(--radius-sm);
+  font-size:0.84rem;
+  overflow-x:auto;
+}
+.help-box{
+  margin:1rem 0;
+  padding:0.9rem;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+}
+@media (max-width:600px){
+  body{padding:1rem 0.75rem 2rem}
+  .card{padding:1rem}
+  .field.compact{flex:1 1 120px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+"""
+
+
+def _risk_badge(risk: Any) -> str:
+    raw = str(risk or "none").strip().lower()
+    cls = raw if raw in {"high", "medium", "low", "info"} else "none"
+    return f"<span class=\"badge badge-{cls}\">{_escape(raw or 'none')}</span>"
+
+
 def _render_error_page(
     status_code: int,
     title: str,
@@ -116,32 +345,31 @@ def _render_error_page(
         escaped_csrf = _escape(csrf_token)
         quick_add_html = (
             "<div class=\"help-box\">"
-            "<p><strong>Why this stopped:</strong> WebProfile requires an explicit scope record "
-            "before making any DNS or HTTP request.</p>"
-            "<form method=\"post\" action=\"/scope/add\">"
+            "<p><strong>Next step:</strong> Add this host to scope before running a check.</p>"
+            "<form method=\"post\" action=\"/scope/add\" class=\"form-row\">"
             f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
             f"<input type=\"hidden\" name=\"host\" value=\"{escaped_host}\">"
-            "<label>Approved by "
-            "<input type=\"text\" name=\"approved_by\" placeholder=\"Owner Name\" required>"
-            "</label> "
-            f"<button type=\"submit\">Add {escaped_host} to Scope</button>"
+            "<div class=\"field\">"
+            "<label for=\"err-approved-by\">Approved by</label>"
+            "<input id=\"err-approved-by\" type=\"text\" name=\"approved_by\" placeholder=\"Owner Name\" required>"
+            "</div>"
+            f"<button type=\"submit\">Add {escaped_host}</button>"
             "</form>"
             "</div>"
         )
 
     return (
         "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         f"<title>{status_code} {_escape(title)}</title>"
-        "<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#111}"
-        ".card{border:1px solid #d0d7de;border-radius:8px;padding:1rem;background:#fff8f8}"
-        ".help-box{margin:1rem 0;padding:0.85rem;border:1px solid #d0d7de;border-radius:6px;background:#fff}"
-        "input[type=text]{padding:0.35rem 0.5rem;border:1px solid #d0d7de;border-radius:4px}"
-        "button{padding:0.4rem 0.8rem;border:1px solid #1f2328;border-radius:4px;background:#24292f;color:#fff;cursor:pointer}"
-        "a{color:#0969da}</style></head><body>"
-        f"<div class=\"card\"><h1>{_escape(str(status_code))} - {_escape(title)}</h1>"
-        f"<p>{_escape(detail)}</p>"
+        f"<style>{_BASE_CSS}</style></head><body>"
+        "<main class=\"container\">"
+        "<div class=\"card\">"
+        f"<h1>{_escape(str(status_code))} &mdash; {_escape(title)}</h1>"
+        f"<p class=\"error\" role=\"alert\">{_escape(detail)}</p>"
         f"{quick_add_html}"
-        "<p><a href=\"/\">Back to WebProfile dashboard</a></p></div></body></html>"
+        "<p><a href=\"/\">&larr; Back to WebProfile</a></p>"
+        "</div></main></body></html>"
     )
 
 
@@ -151,7 +379,7 @@ def _render_report_section(report_path: Path, filename: str) -> str:
         return (
             "<section class=\"card\">"
             f"<h2>Report: {_escape(filename)}</h2>"
-            f"<p><a href=\"/reports/{_escape(filename)}\">Download raw Markdown</a></p>"
+            f"<p class=\"hint\"><a href=\"/reports/{_escape(filename)}\">Download Markdown</a></p>"
             f"<pre>{_escape(content)}</pre>"
             "</section>"
         )
@@ -162,7 +390,7 @@ def _render_report_section(report_path: Path, filename: str) -> str:
         return (
             "<section class=\"card\">"
             f"<h2>Report: {_escape(filename)}</h2>"
-            "<p class=\"error\">Could not parse JSON report.</p>"
+            "<p class=\"error\" role=\"alert\">Could not parse JSON report.</p>"
             "</section>"
         )
 
@@ -172,58 +400,64 @@ def _render_report_section(report_path: Path, filename: str) -> str:
     notes = data.get("notes", [])
     findings = data.get("findings", [])
 
+    high_count = int(risk_counts.get("high", 0) or 0)
+    medium_count = int(risk_counts.get("medium", 0) or 0)
+    low_count = int(risk_counts.get("low", 0) or 0)
+    info_count = int(risk_counts.get("info", 0) or 0)
+
     notes_html = ""
     if notes:
         items = "".join(f"<li>{_escape(note)}</li>" for note in notes)
-        notes_html = f"<h3>Notes</h3><ul>{items}</ul>"
+        notes_html = f"<h3>Notes</h3><ul class=\"notes\">{items}</ul>"
 
     rows_html = []
     for item in findings:
+        fix_val = item.get("fix", "") or "-"
         rows_html.append(
             "<tr>"
             f"<td>{_escape(item.get('type', ''))}</td>"
             f"<td>{_escape(item.get('value', ''))}</td>"
+            f"<td>{_risk_badge(item.get('risk', 'none'))}</td>"
+            f"<td>{_escape(fix_val)}</td>"
             f"<td>{_escape(item.get('source', ''))}</td>"
-            f"<td>{_escape(item.get('confidence', ''))}</td>"
-            f"<td>{_escape(item.get('risk', ''))}</td>"
-            f"<td>{_escape(item.get('fix', ''))}</td>"
-            f"<td>{_escape(item.get('seen_at', ''))}</td>"
             "</tr>"
         )
 
     findings_table = (
-        "<p>No findings recorded.</p>"
+        "<p class=\"empty\">No findings recorded.</p>"
         if not rows_html
         else (
-            "<table><thead><tr>"
-            "<th>Type</th><th>Value</th><th>Source</th>"
-            "<th>Confidence</th><th>Risk</th><th>Fix</th><th>Seen At</th>"
+            "<div class=\"table-wrap\"><table><thead><tr>"
+            "<th>Type</th><th>Value</th><th>Risk</th><th>Fix</th><th>Source</th>"
             "</tr></thead><tbody>"
             + "".join(rows_html)
-            + "</tbody></table>"
+            + "</tbody></table></div>"
         )
     )
 
     wb_error = (
-        f" | Error: {_escape(wayback.get('error'))}" if wayback.get("error") else ""
+        f" &middot; Error: {_escape(wayback.get('error'))}" if wayback.get("error") else ""
     )
+    md_filename = f"{filename[:-5]}.md" if filename.endswith(".json") else ""
+    md_link = ""
+    if md_filename and (report_path.parent / md_filename).is_file():
+        md_link = f" &middot; <a href=\"/reports/{_escape(md_filename)}\">Markdown</a>"
 
     return (
-        "<section class=\"card\">"
-        f"<h2>Latest Check Result: {_escape(data.get('host', ''))}</h2>"
-        f"<p><strong>Checked at:</strong> {_escape(data.get('checked_at', ''))} | "
-        f"<strong>Total findings:</strong> {_escape(summary.get('total_findings', 0))} | "
-        f"<a href=\"/reports/{_escape(filename)}\">Raw JSON</a></p>"
-        "<p><strong>Risk counts:</strong> "
-        f"high={_escape(risk_counts.get('high', 0))}, "
-        f"medium={_escape(risk_counts.get('medium', 0))}, "
-        f"low={_escape(risk_counts.get('low', 0))}, "
-        f"info={_escape(risk_counts.get('info', 0))}, "
-        f"none={_escape(risk_counts.get('none', 0))}</p>"
-        "<p><strong>Wayback:</strong> "
-        f"samples={_escape(wayback.get('sample_count', 0))}, "
-        f"first={_escape(wayback.get('first_date') or 'none')}, "
-        f"last={_escape(wayback.get('last_date') or 'none')}{wb_error}</p>"
+        "<section class=\"card\" id=\"report\">"
+        "<div class=\"meta-row\">"
+        f"<h2>Result: {_escape(data.get('host', ''))}</h2>"
+        f"<span><a href=\"/reports/{_escape(filename)}\">Raw JSON</a>{md_link}</span>"
+        "</div>"
+        f"<p class=\"hint\">Checked {_escape(data.get('checked_at', ''))} &middot; "
+        f"Wayback: {_escape(wayback.get('first_date') or 'none')} to "
+        f"{_escape(wayback.get('last_date') or 'none')}{wb_error}</p>"
+        "<div class=\"stats\">"
+        f"<div class=\"stat\"><div class=\"stat-label\">Findings</div><div class=\"stat-value\">{_escape(summary.get('total_findings', 0))}</div></div>"
+        f"<div class=\"stat\"><div class=\"stat-label\">High / Med</div><div class=\"stat-value\">{high_count} / {medium_count}</div></div>"
+        f"<div class=\"stat\"><div class=\"stat-label\">Low / Info</div><div class=\"stat-value\">{low_count} / {info_count}</div></div>"
+        f"<div class=\"stat\"><div class=\"stat-label\">Wayback</div><div class=\"stat-value\">{_escape(wayback.get('sample_count', 0))}</div></div>"
+        "</div>"
         f"{notes_html}"
         f"{findings_table}"
         "</section>"
@@ -243,10 +477,14 @@ def _render_dashboard(
     escaped_csrf = _escape(csrf_token)
     escaped_prefill = _escape(prefill_host)
     banner_html = (
-        f"<div class=\"banner\">{_escape(banner_msg)}</div>" if banner_msg else ""
+        f"<div class=\"banner\" role=\"status\">{_escape(banner_msg)}</div>"
+        if banner_msg
+        else ""
     )
     scope_err_html = (
-        f"<div class=\"error\">{_escape(scope_error)}</div>" if scope_error else ""
+        f"<div class=\"error\" role=\"alert\">{_escape(scope_error)}</div>"
+        if scope_error
+        else ""
     )
 
     if scope_records:
@@ -255,104 +493,105 @@ def _render_dashboard(
             host_val = _escape(rec.get("host", ""))
             scope_rows.append(
                 "<tr>"
-                f"<td>{host_val}</td>"
+                f"<td><strong>{host_val}</strong></td>"
                 f"<td>{_escape(rec.get('approved_by', ''))}</td>"
-                f"<td>{_escape(rec.get('added_at', ''))}</td>"
-                "<td>"
+                "<td><div class=\"actions\">"
                 "<form method=\"post\" action=\"/check\" class=\"inline\">"
                 f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
                 f"<input type=\"hidden\" name=\"host\" value=\"{host_val}\">"
                 "<input type=\"hidden\" name=\"scheme\" value=\"https\">"
-                "<button type=\"submit\">Check</button>"
-                "</form> "
+                "<button type=\"submit\" class=\"sm\">Check</button>"
+                "</form>"
                 "<form method=\"post\" action=\"/scope/remove\" class=\"inline\">"
                 f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
                 f"<input type=\"hidden\" name=\"host\" value=\"{host_val}\">"
-                "<button type=\"submit\">Remove</button>"
+                "<button type=\"submit\" class=\"sm danger-link\">Remove</button>"
                 "</form>"
-                "</td>"
+                "</div></td>"
                 "</tr>"
             )
         scope_table = (
-            "<table><thead><tr><th>Host</th><th>Approved By</th><th>Added At</th><th>Action</th></tr></thead>"
-            f"<tbody>{''.join(scope_rows)}</tbody></table>"
+            "<div class=\"table-wrap\"><table><thead>"
+            "<tr><th>Host</th><th>Approved By</th><th>Action</th></tr>"
+            f"</thead><tbody>{''.join(scope_rows)}</tbody></table></div>"
         )
-        check_hint = "<p class=\"hint\">Enter a plain hostname from Section 1 (no <code>https://</code> or path).</p>"
     else:
-        scope_table = "<p>No hosts currently in scope.</p>"
-        check_hint = (
-            "<p class=\"hint\">Add a plain hostname in Section 1 first (e.g. "
-            "<code>example.com</code>) before running a check.</p>"
-        )
+        scope_table = "<p class=\"empty\">No hosts added yet. Add a domain below to start.</p>"
 
     datalist_options = "".join(
         f"<option value=\"{_escape(rec.get('host', ''))}\"></option>"
         for rec in scope_records
     )
 
-    if report_files:
-        report_items = "".join(
-            "<li>"
-            f"<a href=\"/?report={_escape(name)}\">{_escape(name)}</a> "
-            f"(<a href=\"/reports/{_escape(name)}\">raw</a>)"
-            "</li>"
-            for name in report_files
-        )
-        reports_html = f"<ul>{report_items}</ul>"
-    else:
-        reports_html = "<p>No reports saved yet.</p>"
-
-    return (
-        "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-        "<title>WebProfile Local UI</title>"
-        "<style>"
-        "body{font-family:system-ui,sans-serif;max-width:1040px;margin:1.5rem auto;padding:0 1rem;background:#f6f8fa;color:#1f2328}"
-        "h1,h2,h3{margin-top:0.2rem}"
-        ".card{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:1rem;margin-bottom:1rem}"
-        ".banner{background:#dafbe1;border:1px solid #4ac26b;border-radius:6px;padding:0.75rem;margin-bottom:1rem}"
-        ".error{background:#ffebe9;border:1px solid #cf222e;border-radius:6px;padding:0.75rem;margin-bottom:1rem}"
-        "table{width:100%;border-collapse:collapse;margin-top:0.5rem}"
-        "th,td{border:1px solid #d0d7de;padding:0.45rem 0.6rem;text-align:left;font-size:0.9rem;vertical-align:top}"
-        "th{background:#f6f8fa}"
-        "label{display:inline-block;margin-right:0.75rem;margin-bottom:0.4rem}"
-        "input[type=text],select{padding:0.35rem 0.5rem;border:1px solid #d0d7de;border-radius:4px}"
-        "button{padding:0.4rem 0.8rem;border:1px solid #1f2328;border-radius:4px;background:#24292f;color:#fff;cursor:pointer}"
-        "form.inline{display:inline}"
-        ".hint{color:#57606a;font-size:0.9rem;margin-top:0}"
-        "pre{white-space:pre-wrap;background:#f6f8fa;padding:0.75rem;border-radius:4px;overflow-x:auto}"
-        "</style></head><body>"
-        "<h1>WebProfile</h1>"
-        "<p>Authorized passive web profiling. Check only sites you own or have written permission to inspect.</p>"
-        f"{banner_html}"
-        f"{scope_err_html}"
+    check_card_html = (
         "<section class=\"card\">"
-        "<h2>1. Authorized Scope</h2>"
-        f"{scope_table}"
-        "<h3>Add Scope Record</h3>"
-        "<p class=\"hint\">Plain hostname only (e.g. <code>example.com</code>, without <code>https://</code> or trailing <code>/</code>).</p>"
-        "<form method=\"post\" action=\"/scope/add\">"
+        "<h2>Run Check</h2>"
+        "<p class=\"hint\">Pick an authorized host or type a plain hostname (no <code>https://</code> or path).</p>"
+        "<form method=\"post\" action=\"/check\" class=\"form-row\">"
         f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
-        "<label>Host <input type=\"text\" name=\"host\" placeholder=\"example.com\" required></label>"
-        "<label>Approved by <input type=\"text\" name=\"approved_by\" placeholder=\"Owner Name\" required></label>"
-        "<button type=\"submit\">Add Scope</button>"
-        "</form>"
-        "</section>"
-        "<section class=\"card\">"
-        "<h2>2. Run Passive Check</h2>"
-        f"{check_hint}"
-        "<form method=\"post\" action=\"/check\">"
-        f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
-        f"<label>Host <input type=\"text\" name=\"host\" list=\"scoped-hosts\" value=\"{escaped_prefill}\" placeholder=\"example.com\" required></label>"
+        "<div class=\"field\">"
+        "<label for=\"check-host\">Host</label>"
+        f"<input id=\"check-host\" type=\"text\" name=\"host\" list=\"scoped-hosts\" value=\"{escaped_prefill}\" placeholder=\"example.com\" required>"
         f"<datalist id=\"scoped-hosts\">{datalist_options}</datalist>"
-        "<label>Scheme <select name=\"scheme\"><option value=\"https\">https</option><option value=\"http\">http</option></select></label>"
+        "</div>"
+        "<div class=\"field compact\">"
+        "<label for=\"check-scheme\">Scheme</label>"
+        "<select id=\"check-scheme\" name=\"scheme\"><option value=\"https\">https</option><option value=\"http\">http</option></select>"
+        "</div>"
         "<button type=\"submit\">Run Check</button>"
         "</form>"
         "</section>"
+    )
+
+    if report_files:
+        report_items = "".join(
+            "<li>"
+            f"<a href=\"/?report={_escape(name)}\">{_escape(name)}</a>"
+            f"<a href=\"/reports/{_escape(name)}\">raw</a>"
+            "</li>"
+            for name in report_files
+        )
+        reports_html = f"<ul class=\"report-list\">{report_items}</ul>"
+    else:
+        reports_html = "<p class=\"empty\">No reports saved yet.</p>"
+
+    return (
+        "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        "<title>WebProfile</title>"
+        f"<style>{_BASE_CSS}</style></head><body>"
+        "<main class=\"container\">"
+        "<header>"
+        "<h1>WebProfile</h1>"
+        "<p class=\"subtitle\">Simple passive checks for websites you own or have permission to inspect.</p>"
+        "</header>"
+        f"{banner_html}"
+        f"{scope_err_html}"
+        f"{check_card_html}"
         f"{selected_report_html}"
         "<section class=\"card\">"
-        "<h2>3. Saved Reports</h2>"
+        "<h2>Authorized Hosts</h2>"
+        f"{scope_table}"
+        "<hr class=\"divider\">"
+        "<h3>Add Host</h3>"
+        "<form method=\"post\" action=\"/scope/add\" class=\"form-row\">"
+        f"<input type=\"hidden\" name=\"csrf_token\" value=\"{escaped_csrf}\">"
+        "<div class=\"field\">"
+        "<label for=\"scope-host\">Hostname</label>"
+        "<input id=\"scope-host\" type=\"text\" name=\"host\" placeholder=\"example.com\" required>"
+        "</div>"
+        "<div class=\"field\">"
+        "<label for=\"scope-owner\">Approved by</label>"
+        "<input id=\"scope-owner\" type=\"text\" name=\"approved_by\" placeholder=\"Owner Name\" required>"
+        "</div>"
+        "<button type=\"submit\" class=\"secondary\">Add Host</button>"
+        "</form>"
+        "</section>"
+        "<section class=\"card\">"
+        "<h2>Saved Reports</h2>"
         f"{reports_html}"
         "</section>"
+        "</main>"
         "</body></html>"
     )
 
